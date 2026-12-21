@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two alerts at the same millisecond · Maximilian Hagl</title>
+<meta name="description" content="I tested three ways to group 6,911 Suricata alerts in Splunk without losing the two highest-priority signatures.">
+<link rel="canonical" href="https://maxhagl.github.io/suricata.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two alerts at the same millisecond · Maximilian Hagl">
+<meta property="og:url" content="https://maxhagl.github.io/suricata.html">
+<meta property="og:description" content="I tested three ways to group 6,911 Suricata alerts in Splunk without losing the two highest-priority signatures.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f6;color:#0d2239;font:17px/1.57 system-ui,sans-serif}
+.wrap{width:min(88%,1140px);margin:auto}
+header,footer{background:#061932;color:white}
+a{color:#006760;text-decoration-thickness:1px;text-underline-offset:5px;font-weight:600}
+header a,footer a{color:#8cf9df}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid #e38a13;outline-offset:5px}
+nav,.actions,.foot{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+nav{padding:22px 0;border-bottom:1px solid #35506b;font-size:.92rem}
+nav a{text-decoration:none;color:white}
+nav a:hover{text-decoration:underline}
+nav a:first-child{margin-right:auto;font:700 19px monospace;color:#8cf9df}
+button{font:inherit;font-weight:600;cursor:pointer;background:none;border:1px solid #718297;padding:8px 15px;border-radius:5px;color:white}
+button:hover{border-color:#8cf9df}
+.hero,.columns{display:grid;grid-template-columns:1.2fr 1fr;gap:6%;align-items:center}
+.hero{padding:clamp(48px,7vw,100px) 0;gap:0}
+.eyebrow{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#006760}
+header .eyebrow,footer .eyebrow{color:#8cf9df}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.08;letter-spacing:-.045em}
+h1{font-size:clamp(60px,8vw,103px);margin:20px 0;font-weight:500}
+h2{font:normal clamp(36px,4vw,54px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:16px 0 24px}
+h3{font-size:25px;letter-spacing:-.025em;margin-bottom:14px}
+.hero p{color:#ced9e6;max-width:48ch;font-size:1.13rem}
+.actions{margin-top:28px;font-size:1rem}
+.primary{background:#8cf9df;padding:12px 20px;color:#061932;border-radius:5px;text-decoration:none}
+.primary:hover{background:white}
+svg{display:block;width:100%}
+section{padding:68px 0;border-bottom:1px solid #c4d2d4}
+p+p{margin-top:12px}
+.description{margin:0 0 20px}
+figure{margin:0;background:#e2eee9;border-left:3px solid #008576;padding:30px;min-width:0}
+figcaption{font-weight:650;margin-bottom:22px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-variant-numeric:tabular-nums}
+.bar{height:9px;margin:7px 0 17px;background:#bbd2ce}
+.bar span{display:block;height:100%;background:#007a70}
+small{display:block;font-size:.86rem;color:#36555f}
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+article{margin-top:20px}
+article p{max-width:50ch}
+#background .columns{align-items:start}
+#background{border:0}
+footer{padding:52px 0}
+.foot{justify-content:space-between}
+.foot h2{margin-bottom:0}
+.print{display:none}
+@media(max-width:760px){
+.hero,.columns,.projects{grid-template-columns:1fr;gap:24px}
+nav{gap:14px;font-size:14px}
+nav button{padding:5px 8px}
+nav a:first-child{display:none}
+.hero{padding:42px 0 20px}
+h1{font-size:clamp(38px,13vw,75px)}
+.hero p{font-size:1rem}
+svg{max-height:205px}
+section,footer{padding:40px 0}
+figure{padding:20px}
+.actions{gap:16px;display:grid;grid-template-columns:1fr 1fr;text-align:center;justify-items:center}
+.actions .primary{grid-column:1/-1;justify-self:stretch}
+@media(max-width:355px){nav{gap:8px;font-size:12px}}
+}
+@page{size:letter;margin:.55in}
+@media print{
+body,header,footer{background:white;color:#111;font-size:10.5pt;line-height:1.36}
+.wrap{width:100%}
+nav,.actions,svg,figure,footer,.screen,.description+a{display:none}
+.print{display:block}
+.hero,.columns,.projects{display:block}
+.hero,section{padding:9pt 0}
+h1{font-size:26pt;margin:0 0 4pt}
+h2{font-size:15pt;margin:3pt 0 5pt}
+h3{font-size:12pt;margin:0 0 2pt}
+.hero p,small,.eyebrow,header .eyebrow,a{font-size:10pt;color:#123e47}
+article,#background .columns>div+div{margin:6pt 0 0}
+.description,p+p{margin:3pt 0}
+a{text-decoration:none}
+}
+.plot{display:flex;align-items:end;height:137px;gap:1%;border-bottom:1px solid #456;background:repeating-linear-gradient(to top,transparent 0 32%,#c6dbd6 32% 33%)}
+.plot i{flex:1;background:#00766c}
+.plot i:nth-child(22){background:#b54a16;outline:1px solid #873509}
+.axis{display:flex;justify-content:space-between;font:12px monospace;margin:6px 0 16px}
+.projects{gap:24px 6%}
+@media(max-width:760px){.projects{gap:4px}.hero svg{display:none}.hero{padding-bottom:44px}}
+@media print{.projects{display:grid;gap:4pt 15pt}#projects{display:block}.description+a{display:none}h2{font-size:14pt}}
+
+.wrap{max-width:735px}
+h1{font:normal clamp(40px,6vw,74px)/1.05 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:clamp(29px,4vw,38px);margin:36px 0 14px}
+.intro{padding:44px 0}
+main{padding:32px 0 64px}
+figure{margin:30px 0}
+nav a:first-child{display:block;font-size:16px}
+code{overflow-wrap:anywhere;font-size:.9em}
+@media print{.intro,main{padding:6pt 0}h1{font-size:23pt}h2{font-size:15pt;margin:12pt 0 4pt}figure{display:block;padding:8pt;margin:10pt 0;print-color-adjust:exact}.plot{height:68px}small{font-size:9pt}.wrap{max-width:none}}
+table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums;margin:22px 0}
+th,td{text-align:right;border-bottom:1px solid #bbcecd;padding:11px 5px}
+th:first-child,td:first-child{text-align:left}
+th{color:#006760}tbody tr:last-child{background:#e2eee9}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d2239;color:#f2faf8;font:14px/1.6 monospace;padding:18px}
+details{border-top:1px solid #bbcecd;margin-top:22px;padding:14px 0}
+summary{cursor:pointer;font-weight:600;color:#006760}
+@media(max-width:480px){table{font-size:14px}pre{font-size:13px}}
+@media print{table,pre{break-inside:avoid}h2{break-after:avoid}pre{background:white;color:black}details{display:none}}
+</style></head><body>
+<header><div class="wrap"><nav><a href="./">← Maximilian Hagl</a><button onclick="window.print()">Print report</button></nav>
+<div class="intro"><div class="eyebrow">Splunk investigation · Suricata</div>
+<h1>Two alerts at the same millisecond</h1>
+<p>Maximilian Hagl · Capture from August 29–30, 2025</p></div></div></header>
+<main class="wrap">
+<p><strong>I’d review the two alerts together and keep both signatures.</strong> The log supports a possible privilege escalation attempt. Whether anyone gained access remains unknown.</p>
+<h2>Why I started at 11:47 am</h2>
+<p>I loaded a de-identified copy of 165,197 honeypot records into Splunk Enterprise 9.4.3 as a temporary CSV lookup. Splunk counted 6,911 alerts. I checked the severity breakdown in Python. Of those, 6,898 had severity 3, eleven had severity 2 and two had severity 1, the highest priority.</p>
+<p>Both severity‑1 alerts arrived on August 30 at <strong>11:47:55.140 am CDT</strong>. Suricata classified both as “Attempted Administrator Privilege Gain.” I compared all 27 exported fields. Only <code>alert.signature</code> differed.</p>
+<p>Those matches could describe the same activity. Counting two incidents would overstate the evidence. Dropping either row would lose the second rule’s assessment.</p>
+<figure><figcaption>Suricata alerts by hour · CDT</figcaption>
+<div class="plot" aria-hidden="true"><i style="height:21.83%" title="14:00 · 131 alerts"></i><i style="height:40.33%" title="15:00 · 242 alerts"></i><i style="height:36.00%" title="16:00 · 216 alerts"></i><i style="height:33.50%" title="17:00 · 201 alerts"></i><i style="height:49.83%" title="18:00 · 299 alerts"></i><i style="height:46.83%" title="19:00 · 281 alerts"></i><i style="height:41.67%" title="20:00 · 250 alerts"></i><i style="height:47.17%" title="21:00 · 283 alerts"></i><i style="height:49.33%" title="22:00 · 296 alerts"></i><i style="height:65.83%" title="23:00 · 395 alerts"></i><i style="height:35.67%" title="00:00 · 214 alerts"></i><i style="height:34.67%" title="01:00 · 208 alerts"></i><i style="height:43.83%" title="02:00 · 263 alerts"></i><i style="height:51.00%" title="03:00 · 306 alerts"></i><i style="height:98.50%" title="04:00 · 591 alerts"></i><i style="height:35.17%" title="05:00 · 211 alerts"></i><i style="height:48.00%" title="06:00 · 288 alerts"></i><i style="height:43.50%" title="07:00 · 261 alerts"></i><i style="height:34.33%" title="08:00 · 206 alerts"></i><i style="height:44.17%" title="09:00 · 265 alerts"></i><i style="height:39.83%" title="10:00 · 239 alerts"></i><i style="height:47.17%" title="11:00 · 283 alerts"></i><i style="height:66.33%" title="12:00 · 398 alerts"></i><i style="height:65.17%" title="13:00 · 391 alerts"></i><i style="height:32.17%" title="14:00 · 193 alerts"></i></div>
+<div class="axis"><span>2 pm</span><span>8 pm</span><span>2 am</span><span>8 am</span><span>2 pm</span></div>
+<small>Aug 29–30, 2025 · The peak was 591 alerts at 4 am. The highlighted 11 am hour contained both severity‑1 alerts. The first and last hours are partial.</small></figure>
+<p>Sorting by volume would have sent me to 4 am, seven hours earlier. The 11 am hour had 283 alerts, less than half the peak.</p>
+<h2>What would I lose by grouping alerts?</h2>
+<p>I tried three ways to group the same 6,911 alerts in Splunk. I kept the original rows so I could check what each group contained.</p>
+<table><thead><tr><th scope="col">Fields that had to match</th><th scope="col">Groups</th><th scope="col">With 2+ alerts</th></tr></thead><tbody>
+<tr><td>Timestamp alone</td><td>6,450</td><td>264</td></tr>
+<tr><td>Timestamp and network tuple</td><td>6,536</td><td>225</td></tr>
+<tr><td>All fields except signature</td><td>6,833</td><td>78</td></tr>
+</tbody></table>
+<p><strong>Timestamp alone was too broad.</strong> Of the 264 timestamps with multiple alerts, 79 covered more than one combination of source and destination addresses, ports and protocol. One timestamp covered five combinations.</p>
+<p>I added those five fields, known as the network tuple, to the grouping. In 170 of the 225 remaining multi-alert groups, at least one other field besides the signature still differed.</p>
+<p>For the last test I assigned the same <code>body_id</code> to rows that matched in all 26 fields besides the signature. Then I counted distinct signature labels within each group.</p>
+<p><strong>Grouping reduced the review list from 6,911 rows to 6,833, a 1.1% reduction.</strong> The sum of distinct signatures across groups was still 6,911. The two severity‑1 alerts appeared in one group with both signatures intact. I’d use that grouping for display and leave the source records alone.</p>
+<details><summary>Show the grouping search</summary><pre>| inputlookup mh_triage_8a05c669.csv
+| where kind=&quot;alert&quot;
+| stats count AS rows
+    dc(rule_id) AS signatures
+    min(priority) AS p by body_id
+| stats count AS groups
+    sum(rows) AS total
+    sum(signatures) AS retained
+    count(eval(rows&gt;1)) AS repeated
+    count(eval(p=1)) AS urgent_groups
+    sum(eval(if(p=1,signatures,0))) AS urgent_signatures</pre></details>
+<h2>What I’d check next</h2>
+<p>I’d look for a matching flow ID in the original Suricata records, then compare the timestamp with authentication and privilege changes on the host. The CSV lacks a flow ID and host audit logs, so I can’t confirm a shared connection or a successful privilege change.</p>
+<p>One category, “Generic Protocol Command Decode,” accounted for 6,424 alerts (93%). I’d sample that category across busy and quiet hours before changing any rule. The category alone doesn’t tell me which alerts were false positives.</p>
+<p><a href="monitor.html">Follow-up · Testing the live file input in Splunk →</a></p><h2>Checking the numbers</h2>
+<p>The repository summary describes a calendar day. The timestamps in <code>flows_minimal.csv</code> run from 2:20 pm CDT on August 29 to 2:20 pm the next day. That’s why the chart spans 25 hourly buckets.</p>
+<p>Download <code>flows_minimal.csv</code> from the <a href="https://github.com/MaxHagl/suricata-honeypot-analysis/tree/8a05c669b4f35fadb42cd905b94fe9a3bfd82922">GitHub snapshot</a> and the <a href="check_counts.py" download>Python script</a>. Run <code>python3 check_counts.py flows_minimal.csv</code> with Python 3.9 or later to reproduce the counts and field comparison.</p>
+<details><summary>Reproduce the five Splunk searches</summary>
+<p>Save the <a href="prepare_lookup.py" download>lookup preparation script</a> alongside the CSV. Run the command below in a terminal.</p>
+<pre>python3 prepare_lookup.py flows_minimal.csv &gt; mh_triage_8a05c669.csv</pre>
+<p>The script replaces network tuples, signature text and matching rows with local numeric labels. Here <code>rule_id</code> represents a distinct signature string. The timestamp stays in UTC. The chart uses Central time.</p>
+<p>Add the resulting CSV as a lookup table file in Splunk’s Search app. Run each block in the <a href="triage.spl" download>downloadable SPL file</a> separately. These searches read the lookup directly, so the time picker doesn’t filter the rows.</p><h3>Check the totals</h3><pre>| inputlookup mh_triage_8a05c669.csv
+| stats count AS events
+    count(eval(kind=&quot;alert&quot;)) AS alerts
+    count(eval(priority=1)) AS urgent</pre><h3>Compare timestamps</h3><pre>| inputlookup mh_triage_8a05c669.csv
+| where kind=&quot;alert&quot;
+| stats count AS rows
+    dc(tuple_id) AS tuples by event_utc
+| stats count AS timestamps
+    count(eval(rows&gt;1)) AS repeated
+    count(eval(tuples&gt;1)) AS mixed
+    max(tuples) AS largest</pre><h3>Add the network tuple</h3><pre>| inputlookup mh_triage_8a05c669.csv
+| where kind=&quot;alert&quot;
+| stats count AS rows
+    dc(rule_id) AS rules
+    dc(body_id) AS bodies
+    min(priority) AS p by event_utc tuple_id
+| stats count AS groups
+    sum(rows) AS alerts
+    count(eval(rows&gt;1)) AS repeated
+    count(eval(bodies&gt;1)) AS mixed
+    count(eval(rules&gt;1)) AS multi_rule</pre><h3>Check the priority pair</h3><pre>| inputlookup mh_triage_8a05c669.csv
+| where priority=1
+| stats count AS alerts
+    dc(tuple_id) AS tuples
+    dc(rule_id) AS rules
+    dc(body_id) AS bodies by event_utc</pre><p>The fifth search is under “Show the grouping search” above.</p></details>
+</main></body></html>

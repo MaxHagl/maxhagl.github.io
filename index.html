@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximilian Hagl · Security engineering and operations</title>
+<meta name="description" content="Security operations and engineering projects by Maximilian Hagl. Two Splunk case studies using Suricata honeypot logs, plus independent AI research.">
+<link rel="canonical" href="https://maxhagl.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maximilian Hagl · Security engineering and operations">
+<meta property="og:url" content="https://maxhagl.github.io/">
+<meta property="og:description" content="Security operations and engineering projects by Maximilian Hagl. Two Splunk case studies using Suricata honeypot logs, plus independent AI research.">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f6;color:#0d2239;font:17px/1.57 system-ui,sans-serif}
+.wrap{width:min(88%,1140px);margin:auto}
+header,footer{background:#061932;color:white}
+a{color:#006760;text-decoration-thickness:1px;text-underline-offset:5px;font-weight:600}
+header a,footer a{color:#8cf9df}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid #e38a13;outline-offset:5px}
+nav,.actions,.foot{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+nav{padding:22px 0;border-bottom:1px solid #35506b;font-size:.92rem}
+nav a{text-decoration:none;color:white}
+nav a:hover{text-decoration:underline}
+nav a:first-child{margin-right:auto;font:700 19px monospace;color:#8cf9df}
+button{font:inherit;font-weight:600;cursor:pointer;background:none;border:1px solid #718297;padding:8px 15px;border-radius:5px;color:white}
+button:hover{border-color:#8cf9df}
+.hero,.columns{display:grid;grid-template-columns:1.2fr 1fr;gap:6%;align-items:center}
+.hero{padding:clamp(48px,7vw,100px) 0;gap:0}
+.eyebrow{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#006760}
+header .eyebrow,footer .eyebrow{color:#8cf9df}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.08;letter-spacing:-.045em}
+h1{font-size:clamp(60px,8vw,103px);margin:20px 0;font-weight:500}
+h2{font:normal clamp(36px,4vw,54px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:16px 0 24px}
+h3{font-size:25px;letter-spacing:-.025em;margin-bottom:14px}
+.hero p{color:#ced9e6;max-width:48ch;font-size:1.13rem}
+.actions{margin-top:28px;font-size:1rem}
+.primary{background:#8cf9df;padding:12px 20px;color:#061932;border-radius:5px;text-decoration:none}
+.primary:hover{background:white}
+svg{display:block;width:100%}
+section{padding:68px 0;border-bottom:1px solid #c4d2d4}
+p+p{margin-top:12px}
+.description{margin:0 0 20px}
+figure{margin:0;background:#e2eee9;border-left:3px solid #008576;padding:30px;min-width:0}
+figcaption{font-weight:650;margin-bottom:22px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-variant-numeric:tabular-nums}
+.bar{height:9px;margin:7px 0 17px;background:#bbd2ce}
+.bar span{display:block;height:100%;background:#007a70}
+small{display:block;font-size:.86rem;color:#36555f}
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+article{margin-top:20px}
+article p{max-width:50ch}
+#background .columns{align-items:start}
+#background{border:0}
+footer{padding:52px 0}
+.foot{justify-content:space-between}
+.foot h2{margin-bottom:0}
+.print{display:none}
+@media(max-width:760px){
+.hero,.columns,.projects{grid-template-columns:1fr;gap:24px}
+nav{gap:14px;font-size:14px}
+nav button{padding:5px 8px}
+nav a:first-child{display:none}
+.hero{padding:42px 0 20px}
+h1{font-size:clamp(38px,13vw,75px)}
+.hero p{font-size:1rem}
+svg{max-height:205px}
+section,footer{padding:40px 0}
+figure{padding:20px}
+.actions{gap:16px;display:grid;grid-template-columns:1fr 1fr;text-align:center;justify-items:center}
+.actions .primary{grid-column:1/-1;justify-self:stretch}
+@media(max-width:355px){nav{gap:8px;font-size:12px}}
+}
+@page{size:letter;margin:.55in}
+@media print{
+body,header,footer{background:white;color:#111;font-size:10.5pt;line-height:1.36}
+.wrap{width:100%}
+nav,.actions,svg,figure,footer,.screen,.description+a{display:none}
+.print{display:block}
+.hero,.columns,.projects{display:block}
+.hero,section{padding:9pt 0}
+h1{font-size:26pt;margin:0 0 4pt}
+h2{font-size:15pt;margin:3pt 0 5pt}
+h3{font-size:12pt;margin:0 0 2pt}
+.hero p,small,.eyebrow,header .eyebrow,a{font-size:10pt;color:#123e47}
+article,#background .columns>div+div{margin:6pt 0 0}
+.description,p+p{margin:3pt 0}
+a{text-decoration:none}
+}
+.plot{display:flex;align-items:end;height:137px;gap:1%;border-bottom:1px solid #456;background:repeating-linear-gradient(to top,transparent 0 32%,#c6dbd6 32% 33%)}
+.plot i{flex:1;background:#00766c}
+.plot i:nth-child(22){background:#b54a16;outline:1px solid #873509}
+.axis{display:flex;justify-content:space-between;font:12px monospace;margin:6px 0 16px}
+.projects{gap:24px 6%}
+@media(max-width:760px){.projects{gap:4px}.hero svg{display:none}.hero{padding-bottom:44px}}
+@media print{.projects{display:grid;gap:4pt 15pt}#projects{display:block}.description+a{display:none}h2{font-size:14pt}}
+</style></head>
+<body>
+<header><div class="wrap">
+<nav aria-label="Main"><a href="#top">MH</a><a href="#projects">Projects</a><a href="#research">Research</a><a href="#background">About</a><button type="button" onclick="window.print()">Print</button></nav>
+<div class="hero" id="top"><div>
+<div class="eyebrow screen">Security engineering &amp; operations</div>
+<h1>Maximilian Hagl</h1>
+<div class="print">Springfield, MO · github.com/MaxHagl · linkedin.com/in/maximilian-hagl-drury</div>
+<p>I’m studying cybersecurity and mathematics at Drury University in Springfield, Missouri. I’m looking for a full-time role in security operations or security engineering after I graduate in May 2027.</p>
+<div class="actions"><a class="primary" href="suricata.html">Read my investigation →</a><a href="https://github.com/MaxHagl">GitHub ↗</a><a href="https://www.linkedin.com/in/maximilian-hagl-drury">LinkedIn ↗</a></div>
+</div>
+<svg viewBox="0 0 540 360" aria-hidden="true" fill="none"><defs><linearGradient id="mesh"><stop stop-color="#137ed4" stop-opacity=".12"/><stop offset=".4" stop-color="#56efcc"/><stop offset=".78" stop-color="#4ba7ff"/><stop offset="1" stop-color="#225eef" stop-opacity=".25"/></linearGradient></defs><g stroke="url(#mesh)" stroke-width="1.1"><path d="M0.0 134.0L13.5 143.1L27.0 153.3L40.5 163.9L54.0 174.0L67.5 183.1L81.0 190.4L94.5 195.4L108.0 197.7L121.5 197.2L135.0 193.6L148.5 187.1L162.0 178.0L175.5 166.8L189.0 153.8L202.5 139.9L216.0 125.7L229.5 111.9L243.0 99.3L256.5 88.5L270.0 80.1L283.5 74.5L297.0 72.2L310.5 73.2L324.0 77.4L337.5 84.9L351.0 95.1L364.5 107.8L378.0 122.2L391.5 137.8L405.0 153.8L418.5 169.5L432.0 184.4L445.5 197.7L459.0 208.9L472.5 217.8L486.0 223.9L499.5 227.3L513.0 227.9L526.5 226.0L540.0 221.8"/><circle cx="121.5" cy="197.2" r="4" fill="#bcffef"/><path d="M0.0 136.4L13.5 145.6L27.0 156.0L40.5 166.7L54.0 177.1L67.5 186.4L81.0 193.8L94.5 199.0L108.0 201.4L121.5 200.8L135.0 197.1L148.5 190.4L162.0 181.1L175.5 169.4L189.0 156.0L202.5 141.5L216.0 126.7L229.5 112.3L243.0 99.0L256.5 87.6L270.0 78.6L283.5 72.5L297.0 69.7L310.5 70.2L324.0 74.2L337.5 81.5L351.0 91.7L364.5 104.3L378.0 118.8L391.5 134.5L405.0 150.7L418.5 166.7L432.0 181.8L445.5 195.4L459.0 206.8L472.5 215.8L486.0 222.0L499.5 225.4L513.0 225.9L526.5 223.9L540.0 219.5"/><path d="M0.0 138.9L13.5 148.2L27.0 158.6L40.5 169.6L54.0 180.1L67.5 189.5L81.0 197.2L94.5 202.5L108.0 205.0L121.5 204.4L135.0 200.7L148.5 193.9L162.0 184.3L175.5 172.3L189.0 158.5L202.5 143.5L216.0 128.2L229.5 113.2L243.0 99.3L256.5 87.2L270.0 77.6L283.5 71.0L297.0 67.6L310.5 67.7L324.0 71.4L337.5 78.4L351.0 88.4L364.5 101.0L378.0 115.5L391.5 131.3L405.0 147.7L418.5 163.9L432.0 179.2L445.5 192.9L459.0 204.6L472.5 213.7L486.0 220.0L499.5 223.4L513.0 223.9L526.5 221.7L540.0 217.2"/><path d="M0.0 141.3L13.5 150.6L27.0 161.2L40.5 172.3L54.0 183.0L67.5 192.6L81.0 200.4L94.5 205.9L108.0 208.5L121.5 208.0L135.0 204.2L148.5 197.4L162.0 187.6L175.5 175.4L189.0 161.2L202.5 145.9L216.0 130.0L229.5 114.5L243.0 100.0L256.5 87.3L270.0 77.1L283.5 69.9L297.0 66.0L310.5 65.7L324.0 68.9L337.5 75.6L351.0 85.4L364.5 97.8L378.0 112.3L391.5 128.1L405.0 144.6L418.5 160.9L432.0 176.4L445.5 190.3L459.0 202.2L472.5 211.5L486.0 217.9L499.5 221.3L513.0 221.8L526.5 219.6L540.0 214.9"/><path d="M0.0 143.7L13.5 153.1L27.0 163.7L40.5 174.9L54.0 185.7L67.5 195.5L81.0 203.5L94.5 209.1L108.0 211.9L121.5 211.5L135.0 207.8L148.5 200.9L162.0 191.1L175.5 178.7L189.0 164.2L202.5 148.5L216.0 132.2L229.5 116.2L243.0 101.2L256.5 87.9L270.0 77.1L283.5 69.3L297.0 64.8L310.5 64.0L324.0 66.8L337.5 73.1L351.0 82.6L364.5 94.8L378.0 109.2L391.5 125.0L405.0 141.5L418.5 158.0L432.0 173.6L445.5 187.7L459.0 199.7L472.5 209.1L486.0 215.6L499.5 219.2L513.0 219.7L526.5 217.4L540.0 212.6"/><path d="M0.0 146.2L13.5 155.5L27.0 166.1L40.5 177.4L54.0 188.3L67.5 198.3L81.0 206.4L94.5 212.3L108.0 215.2L121.5 214.9L135.0 211.4L148.5 204.5L162.0 194.6L175.5 182.1L189.0 167.5L202.5 151.5L216.0 134.8L229.5 118.3L243.0 102.8L256.5 89.0L270.0 77.6L283.5 69.2L297.0 64.2L310.5 62.8L324.0 65.1L337.5 71.0L351.0 80.1L364.5 92.1L378.0 106.3L391.5 122.0L405.0 138.5L418.5 155.0L432.0 170.7L445.5 184.9L459.0 197.0L472.5 206.6L486.0 213.3L499.5 216.9L513.0 217.5L526.5 215.1L540.0 210.3"/><path d="M0.0 148.6L13.5 157.8L27.0 168.5L40.5 179.7L54.0 190.8L67.5 200.9L81.0 209.2L94.5 215.2L108.0 218.4L121.5 218.3L135.0 214.9L148.5 208.1L162.0 198.3L175.5 185.7L189.0 170.9L202.5 154.7L216.0 137.7L229.5 120.8L243.0 104.8L256.5 90.5L270.0 78.6L283.5 69.6L297.0 64.0L310.5 62.0L324.0 63.8L337.5 69.2L351.0 78.0L364.5 89.6L378.0 103.5L391.5 119.1L405.0 135.5L418.5 152.0L432.0 167.7L445.5 182.0L459.0 194.3L472.5 204.0L486.0 210.8L499.5 214.5L513.0 215.2L526.5 212.9L540.0 208.0"/><path d="M0.0 151.0L13.5 160.2L27.0 170.7L40.5 182.0L54.0 193.1L67.5 203.3L81.0 211.9L94.5 218.1L108.0 221.4L121.5 221.5L135.0 218.3L148.5 211.7L162.0 201.9L175.5 189.3L189.0 174.5L202.5 158.1L216.0 140.9L229.5 123.7L243.0 107.3L256.5 92.5L270.0 80.0L283.5 70.5L297.0 64.3L310.5 61.7L324.0 63.0L337.5 67.8L351.0 76.1L364.5 87.4L378.0 101.0L391.5 116.3L405.0 132.6L418.5 149.0L432.0 164.7L445.5 179.1L459.0 191.5L472.5 201.3L486.0 208.2L499.5 212.1L513.0 212.8L526.5 210.5L540.0 205.7"/><circle cx="153.0" cy="208.8" r="4" fill="#bcffef"/><path d="M0.0 153.5L13.5 162.4L27.0 172.9L40.5 184.2L54.0 195.3L67.5 205.6L81.0 214.3L94.5 220.7L108.0 224.3L121.5 224.6L135.0 221.6L148.5 215.2L162.0 205.6L175.5 193.1L189.0 178.3L202.5 161.8L216.0 144.4L229.5 126.9L243.0 110.2L256.5 94.9L270.0 81.9L283.5 71.8L297.0 65.1L310.5 61.9L324.0 62.6L337.5 66.9L351.0 74.7L364.5 85.5L378.0 98.7L391.5 113.7L405.0 129.8L418.5 146.1L432.0 161.8L445.5 176.2L459.0 188.6L472.5 198.5L486.0 205.6L499.5 209.5L513.0 210.4L526.5 208.2L540.0 203.4"/><path d="M0.0 155.9L13.5 164.7L27.0 175.1L40.5 186.2L54.0 197.4L67.5 207.8L81.0 216.6L94.5 223.2L108.0 227.0L121.5 227.6L135.0 224.8L148.5 218.7L162.0 209.2L175.5 196.9L189.0 182.2L202.5 165.7L216.0 148.2L229.5 130.5L243.0 113.4L256.5 97.8L270.0 84.3L283.5 73.7L297.0 66.3L310.5 62.6L324.0 62.6L337.5 66.3L351.0 73.5L364.5 83.8L378.0 96.7L391.5 111.3L405.0 127.1L418.5 143.2L432.0 158.8L445.5 173.2L459.0 185.6L472.5 195.7L486.0 202.8L499.5 206.9L513.0 207.9L526.5 205.8L540.0 201.1"/><path d="M0.0 158.3L13.5 166.9L27.0 177.1L40.5 188.2L54.0 199.3L67.5 209.7L81.0 218.6L94.5 225.4L108.0 229.5L121.5 230.4L135.0 227.9L148.5 222.0L162.0 212.9L175.5 200.7L189.0 186.1L202.5 169.7L216.0 152.2L229.5 134.3L243.0 117.0L256.5 101.1L270.0 87.2L283.5 76.0L297.0 68.1L310.5 63.7L324.0 63.1L337.5 66.2L351.0 72.8L364.5 82.6L378.0 94.9L391.5 109.1L405.0 124.6L418.5 140.4L432.0 155.9L445.5 170.2L459.0 182.6L472.5 192.7L486.0 200.0L499.5 204.2L513.0 205.3L526.5 203.4L540.0 198.7"/><path d="M0.0 160.8L13.5 169.1L27.0 179.1L40.5 190.0L54.0 201.0L67.5 211.5L81.0 220.5L94.5 227.5L108.0 231.8L121.5 233.0L135.0 230.8L148.5 225.3L162.0 216.4L175.5 204.5L189.0 190.2L202.5 173.9L216.0 156.4L229.5 138.5L243.0 121.0L256.5 104.7L270.0 90.4L283.5 78.8L297.0 70.3L310.5 65.3L324.0 64.1L337.5 66.5L351.0 72.5L364.5 81.6L378.0 93.4L391.5 107.2L405.0 122.2L418.5 137.8L432.0 153.0L445.5 167.2L459.0 179.6L472.5 189.7L486.0 197.1L499.5 201.5L513.0 202.7L526.5 201.0L540.0 196.4"/><path d="M0.0 163.2L13.5 171.2L27.0 180.9L40.5 191.7L54.0 202.7L67.5 213.1L81.0 222.2L94.5 229.3L108.0 233.8L121.5 235.3L135.0 233.5L148.5 228.3L162.0 219.9L175.5 208.3L189.0 194.2L202.5 178.1L216.0 160.7L229.5 142.8L243.0 125.2L256.5 108.7L270.0 94.1L283.5 82.0L297.0 73.0L310.5 67.4L324.0 65.5L337.5 67.3L351.0 72.6L364.5 81.0L378.0 92.2L391.5 105.5L405.0 120.1L418.5 135.2L432.0 150.2L445.5 164.2L459.0 176.6L472.5 186.7L486.0 194.2L499.5 198.7L513.0 200.1L526.5 198.5L540.0 194.1"/><path d="M0.0 165.6L13.5 173.3L27.0 182.8L40.5 193.3L54.0 204.1L67.5 214.5L81.0 223.6L94.5 230.9L108.0 235.7L121.5 237.5L135.0 236.1L148.5 231.3L162.0 223.2L175.5 212.1L189.0 198.3L202.5 182.5L216.0 165.3L229.5 147.4L243.0 129.8L256.5 113.1L270.0 98.2L283.5 85.7L297.0 76.2L310.5 70.0L324.0 67.4L337.5 68.5L351.0 73.1L364.5 80.8L378.0 91.4L391.5 104.0L405.0 118.1L418.5 132.9L432.0 147.5L445.5 161.3L459.0 173.6L472.5 183.7L486.0 191.2L499.5 195.8L513.0 197.4L526.5 196.0L540.0 191.8"/><path d="M0.0 168.1L13.5 175.4L27.0 184.5L40.5 194.7L54.0 205.4L67.5 215.7L81.0 224.9L94.5 232.3L108.0 237.3L121.5 239.4L135.0 238.4L148.5 234.0L162.0 226.4L175.5 215.7L189.0 202.3L202.5 186.9L216.0 169.9L229.5 152.2L243.0 134.6L256.5 117.8L270.0 102.7L283.5 89.8L297.0 79.8L310.5 73.0L324.0 69.8L337.5 70.1L351.0 74.0L364.5 81.0L378.0 90.8L391.5 102.8L405.0 116.4L418.5 130.6L432.0 144.9L445.5 158.5L459.0 170.6L472.5 180.6L486.0 188.2L499.5 192.9L513.0 194.6L526.5 193.4L540.0 189.5"/><circle cx="184.5" cy="207.1" r="4" fill="#bcffef"/><path d="M0.0 170.5L13.5 177.4L27.0 186.2L40.5 196.1L54.0 206.5L67.5 216.7L81.0 225.9L94.5 233.4L108.0 238.6L121.5 241.1L135.0 240.4L148.5 236.5L162.0 229.4L175.5 219.2L189.0 206.3L202.5 191.2L216.0 174.6L229.5 157.2L243.0 139.6L256.5 122.8L270.0 107.5L283.5 94.3L297.0 83.8L310.5 76.5L324.0 72.6L337.5 72.3L351.0 75.3L364.5 81.6L378.0 90.7L391.5 102.0L405.0 114.9L418.5 128.6L432.0 142.5L445.5 155.7L459.0 167.6L472.5 177.6L486.0 185.1L499.5 190.0L513.0 191.9L526.5 190.9L540.0 187.2"/><path d="M0.0 172.9L13.5 179.4L27.0 187.8L40.5 197.4L54.0 207.5L67.5 217.6L81.0 226.7L94.5 234.3L108.0 239.7L121.5 242.5L135.0 242.2L148.5 238.8L162.0 232.2L175.5 222.6L189.0 210.2L202.5 195.6L216.0 179.4L229.5 162.2L243.0 144.9L256.5 128.1L270.0 112.7L283.5 99.2L297.0 88.3L310.5 80.5L324.0 75.9L337.5 74.8L351.0 77.1L364.5 82.6L378.0 90.9L391.5 101.4L405.0 113.6L418.5 126.8L432.0 140.1L445.5 153.0L459.0 164.6L472.5 174.5L486.0 182.1L499.5 187.0L513.0 189.1L526.5 188.3L540.0 184.9"/><path d="M0.0 175.4L13.5 181.4L27.0 189.3L40.5 198.5L54.0 208.4L67.5 218.2L81.0 227.3L94.5 234.9L108.0 240.5L121.5 243.6L135.0 243.8L148.5 240.9L162.0 234.8L175.5 225.8L189.0 214.0L202.5 200.0L216.0 184.2L229.5 167.4L243.0 150.3L256.5 133.6L270.0 118.1L283.5 104.4L297.0 93.2L310.5 84.8L324.0 79.7L337.5 77.8L351.0 79.4L364.5 84.0L378.0 91.4L391.5 101.2L405.0 112.7L418.5 125.2L432.0 138.0L445.5 150.4L459.0 161.8L472.5 171.5L486.0 179.0L499.5 184.0L513.0 186.3L526.5 185.7L540.0 182.6"/><path d="M0.0 177.8L13.5 183.3L27.0 190.8L40.5 199.6L54.0 209.1L67.5 218.7L81.0 227.6L94.5 235.3L108.0 241.0L121.5 244.4L135.0 245.0L148.5 242.6L162.0 237.2L175.5 228.8L189.0 217.6L202.5 204.2L216.0 189.0L229.5 172.6L243.0 155.9L256.5 139.4L270.0 123.9L283.5 110.0L297.0 98.5L310.5 89.6L324.0 83.9L337.5 81.3L351.0 82.0L364.5 85.8L378.0 92.4L391.5 101.3L405.0 112.0L418.5 123.8L432.0 136.0L445.5 148.0L459.0 159.0L472.5 168.5L486.0 175.9L499.5 181.0L513.0 183.4L526.5 183.1L540.0 180.2"/><path d="M0.0 180.2L13.5 185.3L27.0 192.2L40.5 200.5L54.0 209.7L67.5 218.9L81.0 227.7L94.5 235.4L108.0 241.3L121.5 244.9L135.0 246.0L148.5 244.1L162.0 239.3L175.5 231.5L189.0 221.1L202.5 208.3L216.0 193.7L229.5 177.9L243.0 161.5L256.5 145.3L270.0 129.9L283.5 115.9L297.0 104.1L310.5 94.8L324.0 88.5L337.5 85.2L351.0 85.1L364.5 88.1L378.0 93.7L391.5 101.8L405.0 111.6L418.5 122.6L432.0 134.2L445.5 145.6L459.0 156.3L472.5 165.5L486.0 172.9L499.5 178.0L513.0 180.5L526.5 180.5L540.0 177.9"/><path d="M0.0 182.6L13.5 187.2L27.0 193.6L40.5 201.4L54.0 210.1L67.5 219.0L81.0 227.6L94.5 235.2L108.0 241.2L121.5 245.2L135.0 246.6L148.5 245.3L162.0 241.1L175.5 234.1L189.0 224.4L202.5 212.3L216.0 198.4L229.5 183.2L243.0 167.3L256.5 151.3L270.0 136.1L283.5 122.1L297.0 110.1L310.5 100.4L324.0 93.5L337.5 89.6L351.0 88.7L364.5 90.7L378.0 95.5L391.5 102.6L405.0 111.5L418.5 121.8L432.0 132.6L445.5 143.5L459.0 153.7L472.5 162.6L486.0 169.9L499.5 175.0L513.0 177.7L526.5 177.9L540.0 175.6"/><path d="M0.0 185.1L13.5 189.0L27.0 194.9L40.5 202.2L54.0 210.4L67.5 219.0L81.0 227.3L94.5 234.8L108.0 240.9L121.5 245.1L135.0 246.9L148.5 246.2L162.0 242.6L175.5 236.3L189.0 227.4L202.5 216.2L216.0 203.0L229.5 188.4L243.0 173.0L256.5 157.5L270.0 142.5L283.5 128.6L297.0 116.4L310.5 106.4L324.0 98.9L337.5 94.3L351.0 92.6L364.5 93.8L378.0 97.6L391.5 103.8L405.0 111.8L418.5 121.2L432.0 131.3L445.5 141.5L459.0 151.2L472.5 159.8L486.0 166.9L499.5 172.0L513.0 174.8L526.5 175.2L540.0 173.3"/><circle cx="216.0" cy="203.0" r="4" fill="#bcffef"/><path d="M0.0 187.5L13.5 190.9L27.0 196.1L40.5 202.8L54.0 210.5L67.5 218.7L81.0 226.8L94.5 234.2L108.0 240.3L121.5 244.7L135.0 246.9L148.5 246.7L162.0 243.8L175.5 238.3L189.0 230.2L202.5 219.8L216.0 207.4L229.5 193.6L243.0 178.8L256.5 163.8L270.0 149.1L283.5 135.3L297.0 123.0L310.5 112.7L324.0 104.8L337.5 99.5L351.0 97.0L364.5 97.3L378.0 100.2L391.5 105.3L405.0 112.4L418.5 120.9L432.0 130.2L445.5 139.7L459.0 148.9L472.5 157.1L486.0 164.0L499.5 169.0L513.0 171.9L526.5 172.6L540.0 171.0"/><path d="M0.0 189.9L13.5 192.8L27.0 197.4L40.5 203.4L54.0 210.6L67.5 218.3L81.0 226.1L94.5 233.3L108.0 239.4L121.5 244.0L135.0 246.6L148.5 246.9L162.0 244.7L175.5 240.0L189.0 232.7L202.5 223.2L216.0 211.7L229.5 198.7L243.0 184.6L256.5 170.1L270.0 155.8L283.5 142.1L297.0 129.8L310.5 119.3L324.0 111.0L337.5 105.1L351.0 101.8L364.5 101.2L378.0 103.1L391.5 107.3L405.0 113.3L418.5 120.8L432.0 129.3L445.5 138.1L459.0 146.6L472.5 154.5L486.0 161.1L499.5 166.0L513.0 169.0L526.5 169.9L540.0 168.7"/><path d="M0.0 192.4L13.5 194.6L27.0 198.5L40.5 204.0L54.0 210.5L67.5 217.7L81.0 225.1L94.5 232.1L108.0 238.2L121.5 243.0L135.0 245.9L148.5 246.8L162.0 245.3L175.5 241.3L189.0 235.0L202.5 226.4L216.0 215.8L229.5 203.6L243.0 190.3L256.5 176.5L270.0 162.6L283.5 149.2L297.0 136.9L310.5 126.2L324.0 117.5L337.5 111.0L351.0 107.0L364.5 105.5L378.0 106.4L391.5 109.6L405.0 114.6L418.5 121.1L432.0 128.6L445.5 136.6L459.0 144.6L472.5 152.0L486.0 158.3L499.5 163.1L513.0 166.2L526.5 167.3L540.0 166.3"/><path d="M0.0 194.8L13.5 196.4L27.0 199.7L40.5 204.4L54.0 210.4L67.5 217.0L81.0 224.0L94.5 230.7L108.0 236.7L121.5 241.6L135.0 244.9L148.5 246.2L162.0 245.4L175.5 242.3L189.0 236.9L202.5 229.3L216.0 219.7L229.5 208.4L243.0 196.0L256.5 182.8L270.0 169.4L283.5 156.4L297.0 144.2L310.5 133.4L324.0 124.3L337.5 117.3L351.0 112.6L364.5 110.2L378.0 110.2L391.5 112.2L405.0 116.2L418.5 121.7L432.0 128.3L445.5 135.4L459.0 142.7L472.5 149.5L486.0 155.5L499.5 160.2L513.0 163.3L526.5 164.6L540.0 164.0"/><path d="M0.0 197.2L13.5 198.2L27.0 200.8L40.5 204.9L54.0 210.1L67.5 216.2L81.0 222.6L94.5 229.1L108.0 235.0L121.5 239.9L135.0 243.5L148.5 245.4L162.0 245.2L175.5 243.0L189.0 238.5L202.5 231.8L216.0 223.3L229.5 213.0L243.0 201.5L256.5 189.1L270.0 176.3L283.5 163.7L297.0 151.7L310.5 140.9L324.0 131.5L337.5 124.0L351.0 118.6L364.5 115.3L378.0 114.3L391.5 115.3L405.0 118.2L418.5 122.6L432.0 128.2L445.5 134.5L459.0 141.0L472.5 147.3L486.0 152.9L499.5 157.4L513.0 160.5L526.5 162.0L540.0 161.7"/><path d="M0.0 199.7L13.5 200.0L27.0 201.9L40.5 205.2L54.0 209.7L67.5 215.2L81.0 221.1L94.5 227.2L108.0 233.0L121.5 238.0L135.0 241.8L148.5 244.1L162.0 244.7L175.5 243.2L189.0 239.7L202.5 234.1L216.0 226.6L229.5 217.4L243.0 206.9L256.5 195.3L270.0 183.2L283.5 171.1L297.0 159.4L310.5 148.5L324.0 138.9L337.5 131.0L351.0 124.9L364.5 120.8L378.0 118.8L391.5 118.7L405.0 120.5L418.5 123.8L432.0 128.4L445.5 133.7L459.0 139.5L472.5 145.1L486.0 150.3L499.5 154.6L513.0 157.7L526.5 159.3L540.0 159.4"/><path d="M0.0 202.1L13.5 201.8L27.0 203.0L40.5 205.5L54.0 209.3L67.5 214.0L81.0 219.4L94.5 225.1L108.0 230.7L121.5 235.7L135.0 239.7L148.5 242.5L162.0 243.7L175.5 243.1L189.0 240.5L202.5 236.0L216.0 229.7L229.5 221.6L243.0 212.0L256.5 201.4L270.0 190.1L283.5 178.5L297.0 167.1L310.5 156.3L324.0 146.6L337.5 138.2L351.0 131.5L364.5 126.6L378.0 123.6L391.5 122.5L405.0 123.2L418.5 125.4L432.0 128.8L445.5 133.2L459.0 138.1L472.5 143.1L486.0 147.8L499.5 151.9L513.0 154.9L526.5 156.7L540.0 157.1"/><circle cx="247.5" cy="208.6" r="4" fill="#bcffef"/><path d="M0.0 204.5L13.5 203.6L27.0 204.0L40.5 205.8L54.0 208.8L67.5 212.8L81.0 217.6L94.5 222.8L108.0 228.1L121.5 233.1L135.0 237.3L148.5 240.5L162.0 242.4L175.5 242.6L189.0 241.0L202.5 237.6L216.0 232.4L229.5 225.4L243.0 217.0L256.5 207.4L270.0 196.9L283.5 185.9L297.0 174.9L310.5 164.3L324.0 154.5L337.5 145.8L351.0 138.5L364.5 132.8L378.0 128.8L391.5 126.6L405.0 126.2L418.5 127.2L432.0 129.6L445.5 133.0L459.0 137.0L472.5 141.3L486.0 145.5L499.5 149.2L513.0 152.2L526.5 154.1L540.0 154.8"/><path d="M0.0 207.0L13.5 205.4L27.0 205.1L40.5 206.0L54.0 208.2L67.5 211.5L81.0 215.6L94.5 220.3L108.0 225.3L121.5 230.2L135.0 234.6L148.5 238.2L162.0 240.6L175.5 241.6L189.0 241.1L202.5 238.8L216.0 234.7L229.5 229.0L243.0 221.7L256.5 213.2L270.0 203.6L283.5 193.3L297.0 182.8L310.5 172.5L324.0 162.6L337.5 153.6L351.0 145.7L364.5 139.3L378.0 134.4L391.5 131.1L405.0 129.5L418.5 129.4L432.0 130.6L445.5 132.9L459.0 136.0L472.5 139.6L486.0 143.2L499.5 146.6L513.0 149.5L526.5 151.5L540.0 152.4"/><path d="M0.0 209.4L13.5 207.2L27.0 206.1L40.5 206.2L54.0 207.6L67.5 210.0L81.0 213.4L94.5 217.6L108.0 222.2L121.5 227.0L135.0 231.5L148.5 235.4L162.0 238.5L175.5 240.3L189.0 240.7L202.5 239.6L216.0 236.7L229.5 232.2L243.0 226.2L256.5 218.7L270.0 210.1L283.5 200.7L297.0 190.7L310.5 180.7L324.0 170.8L337.5 161.6L351.0 153.2L364.5 146.1L378.0 140.3L391.5 136.0L405.0 133.2L418.5 131.9L432.0 132.0L445.5 133.2L459.0 135.3L472.5 138.1L486.0 141.1L499.5 144.1L513.0 146.8L526.5 148.9L540.0 150.1"/><path d="M0.0 211.8L13.5 209.0L27.0 207.2L40.5 206.4L54.0 206.9L67.5 208.5L81.0 211.2L94.5 214.7L108.0 218.9L121.5 223.5L135.0 228.1L148.5 232.3L162.0 235.9L175.5 238.6L189.0 240.0L202.5 239.9L216.0 238.4L229.5 235.1L243.0 230.4L256.5 224.1L270.0 216.5L283.5 208.0L297.0 198.6L310.5 188.9L324.0 179.2L337.5 169.8L351.0 161.0L364.5 153.2L378.0 146.5L391.5 141.1L405.0 137.2L418.5 134.7L432.0 133.6L445.5 133.7L459.0 134.8L472.5 136.7L486.0 139.1L499.5 141.7L513.0 144.2L526.5 146.3L540.0 147.8"/><path d="M0.0 214.3L13.5 210.8L27.0 208.2L40.5 206.6L54.0 206.2L67.5 206.9L81.0 208.8L94.5 211.7L108.0 215.4L121.5 219.7L135.0 224.3L148.5 228.8L162.0 233.0L175.5 236.4L189.0 238.8L202.5 239.9L216.0 239.6L229.5 237.7L243.0 234.2L256.5 229.2L270.0 222.7L283.5 215.1L297.0 206.5L310.5 197.2L324.0 187.7L337.5 178.2L351.0 169.0L364.5 160.5L378.0 153.0L391.5 146.6L405.0 141.5L418.5 137.8L432.0 135.5L445.5 134.4L459.0 134.5L472.5 135.5L486.0 137.2L499.5 139.4L513.0 141.6L526.5 143.8L540.0 145.5"/><path d="M0.0 216.7L13.5 212.7L27.0 209.3L40.5 206.8L54.0 205.4L67.5 205.2L81.0 206.3L94.5 208.5L108.0 211.7L121.5 215.7L135.0 220.3L148.5 225.0L162.0 229.6L175.5 233.8L189.0 237.1L202.5 239.4L216.0 240.4L229.5 239.8L243.0 237.7L256.5 234.0L270.0 228.7L283.5 222.1L297.0 214.3L310.5 205.5L324.0 196.2L337.5 186.7L351.0 177.2L364.5 168.1L378.0 159.8L391.5 152.4L405.0 146.2L418.5 141.3L432.0 137.7L445.5 135.4L459.0 134.4L472.5 134.5L486.0 135.5L499.5 137.1L513.0 139.1L526.5 141.2L540.0 143.2"/><path d="M0.0 219.1L13.5 214.5L27.0 210.4L40.5 207.0L54.0 204.7L67.5 203.5L81.0 203.7L94.5 205.2L108.0 207.8L121.5 211.5L135.0 215.9L148.5 220.8L162.0 225.9L175.5 230.8L189.0 235.1L202.5 238.5L216.0 240.7L229.5 241.6L243.0 240.8L256.5 238.5L270.0 234.4L283.5 228.9L297.0 221.9L310.5 213.8L324.0 204.8L337.5 195.3L351.0 185.5L364.5 175.9L378.0 166.8L391.5 158.5L405.0 151.1L418.5 145.0L432.0 140.2L445.5 136.7L459.0 134.6L472.5 133.7L486.0 133.9L499.5 135.0L513.0 136.7L526.5 138.7L540.0 140.9"/><circle cx="279.0" cy="230.9" r="4" fill="#bcffef"/><path d="M0.0 221.6L13.5 216.4L27.0 211.5L40.5 207.2L54.0 203.9L67.5 201.8L81.0 201.0L94.5 201.7L108.0 203.7L121.5 207.0L135.0 211.3L148.5 216.3L162.0 221.8L175.5 227.4L189.0 232.6L202.5 237.1L216.0 240.6L229.5 242.9L243.0 243.6L256.5 242.6L270.0 239.9L283.5 235.5L297.0 229.4L310.5 222.0L324.0 213.4L337.5 204.0L351.0 194.0L364.5 184.0L378.0 174.1L391.5 164.8L405.0 156.3L418.5 149.0L432.0 142.9L445.5 138.2L459.0 135.0L472.5 133.1L486.0 132.5L499.5 133.0L513.0 134.3L526.5 136.3L540.0 138.5"/><path d="M0.0 224.0L13.5 218.2L27.0 212.6L40.5 207.4L54.0 203.1L67.5 200.0L81.0 198.3L94.5 198.1L108.0 199.5L121.5 202.3L135.0 206.4L148.5 211.5L162.0 217.3L175.5 223.5L189.0 229.6L202.5 235.3L216.0 240.1L229.5 243.8L243.0 245.9L256.5 246.4L270.0 245.0L283.5 241.8L297.0 236.8L310.5 230.1L324.0 222.0L337.5 212.7L351.0 202.6L364.5 192.1L378.0 181.6L391.5 171.4L405.0 161.8L418.5 153.3L432.0 145.9L445.5 140.0L459.0 135.6L472.5 132.7L486.0 131.2L499.5 131.0L513.0 132.0L526.5 133.8L540.0 136.2"/></g></svg>
+</div></div></header>
+<main class="wrap">
+<section id="projects" class="columns"><div>
+<div class="eyebrow">Splunk · Suricata investigation</div>
+<h2>Two alerts at the same millisecond</h2>
+<p class="description">My two highest-priority alerts had identical timestamps. I tried three ways to group alerts in Splunk. Of the 264 timestamps shared by multiple alerts, 79 involved different endpoints or protocols.</p>
+<a href="suricata.html">Read the investigation →</a></div><figure><figcaption>Suricata alerts by hour · CDT</figcaption>
+<div class="plot" aria-hidden="true"><i style="height:21.83%" title="14:00 · 131 alerts"></i><i style="height:40.33%" title="15:00 · 242 alerts"></i><i style="height:36.00%" title="16:00 · 216 alerts"></i><i style="height:33.50%" title="17:00 · 201 alerts"></i><i style="height:49.83%" title="18:00 · 299 alerts"></i><i style="height:46.83%" title="19:00 · 281 alerts"></i><i style="height:41.67%" title="20:00 · 250 alerts"></i><i style="height:47.17%" title="21:00 · 283 alerts"></i><i style="height:49.33%" title="22:00 · 296 alerts"></i><i style="height:65.83%" title="23:00 · 395 alerts"></i><i style="height:35.67%" title="00:00 · 214 alerts"></i><i style="height:34.67%" title="01:00 · 208 alerts"></i><i style="height:43.83%" title="02:00 · 263 alerts"></i><i style="height:51.00%" title="03:00 · 306 alerts"></i><i style="height:98.50%" title="04:00 · 591 alerts"></i><i style="height:35.17%" title="05:00 · 211 alerts"></i><i style="height:48.00%" title="06:00 · 288 alerts"></i><i style="height:43.50%" title="07:00 · 261 alerts"></i><i style="height:34.33%" title="08:00 · 206 alerts"></i><i style="height:44.17%" title="09:00 · 265 alerts"></i><i style="height:39.83%" title="10:00 · 239 alerts"></i><i style="height:47.17%" title="11:00 · 283 alerts"></i><i style="height:66.33%" title="12:00 · 398 alerts"></i><i style="height:65.17%" title="13:00 · 391 alerts"></i><i style="height:32.17%" title="14:00 · 193 alerts"></i></div>
+<div class="axis"><span>2 pm</span><span>8 pm</span><span>2 am</span><span>8 am</span><span>2 pm</span></div>
+<small>Aug 29–30, 2025 · The peak was 591 alerts at 4 am. The highlighted 11 am hour contained both severity‑1 alerts. The first and last hours are partial.</small></figure></section>
+<section class="columns"><div><div class="eyebrow">Splunk · Live file ingestion</div>
+<h2>When the feed went quiet</h2>
+<p class="description">I paused a replay of my honeypot logs at 81,000 records. The monitor flagged a 16-second gap in indexing. Then I restarted the feed and checked for missing and duplicate records.</p>
+<a href="monitor.html">Read the monitoring test →</a></div>
+<figure><figcaption>From the monitor log · UTC</figcaption>
+<div class="row"><span>05:31:51 · 81,000 records</span><b>Current</b></div>
+<div class="row" style="color:#883c12;margin:14px 0"><span>05:31:56 · 81,000 records</span><b>Stale</b></div>
+<div class="row"><span>05:32:08 · 116,000 records</span><b>Current</b></div>
+<small style="margin-top:18px">Selected checks from the December 2026 replay.</small></figure></section>
+<section><h2>Security projects</h2><div class="projects">
+<article><h3><a href="https://github.com/MaxHagl/IOC-pipeline">Network alert triage ↗</a></h3><p>My Python pipeline groups Suricata and Zeek records by IP address. It combines rule matches and anomaly scores in a JSON file for each case.</p></article>
+<article><h3><a href="https://github.com/MaxHagl/install-gate">Package update review ↗</a></h3><p>I built install-gate to check what changed between package releases. It flags new npm install scripts and publisher changes, and scans added lines so old code doesn’t appear as a new finding.</p></article>
+<article><h3><a href="https://github.com/MaxHagl/CCDS-splunk">Splunk forwarder setup ↗</a></h3><p>I wrote scripts to set up Splunk forwarders on Windows and Linux hosts.</p></article>
+<article><h3><a href="https://github.com/MaxHagl/agent-sentry">Agent Sentry ↗</a></h3><p>I wanted to see which coding agent actions a policy would block before turning on enforcement. In shadow mode, Agent Sentry records those decisions in SQLite and can export a redacted log.</p></article>
+</div></section>
+<section id="research" class="columns"><div>
+<div class="eyebrow">Independent research · S-001</div>
+<h2>Checking an AI agent’s reports against lab logs</h2>
+<p class="description">I compared an AI agent’s reports with independently recorded events. It passed 108 of 120 runs. All 12 misses came from the 72 runs where there was something to detect.</p>
+<p class="description">The study repeated 40 cases with three random seeds each. Some case metadata was visible during preparation, which limits what the score tells us about unfamiliar systems.</p>
+<a href="https://github.com/MaxHagl/MaxHagl/blob/main/S001.md">Read the study notes ↗</a>
+</div><figure>
+<figcaption>Adapted 4B model · Runs passed</figcaption>
+<div class="row"><span>Positive cases</span><b>60 / 72</b></div><div class="bar"><span style="width:83.333%"></span></div>
+<div class="row"><span>Clean controls</span><b>24 / 24</b></div><div class="bar"><span></span></div>
+<div class="row"><span>Near misses</span><b>12 / 12</b></div><div class="bar"><span></span></div>
+<div class="row"><span>Ambiguous outcomes</span><b>12 / 12</b></div><div class="bar"><span></span></div>
+<small>Each bar shows the share of runs passed within one group. S-001 lab records, December 2026.</small>
+</figure></section>
+<section id="background"><div class="eyebrow">Education &amp; leadership</div>
+<div class="columns">
+<div><h2>Drury University</h2><p>B.S. in Cybersecurity and B.S. in Mathematics<br>Expected May 2027 · GPA 3.93 · Springfield, MO</p>
+<p><b>Project tools</b> · Python, Linux, Docker, Git, PyTorch and PostgreSQL</p><p><b>Languages</b> · German (native) and English (fluent)</p></div>
+<div><h2>Cyber Defense Club</h2>
+<p>I’ve served as president since March 2026, after a year as vice president.</p>
+<p>At CyberForce 2026, our Drury team placed ninth in the Anomalies category and 44th overall among 96 teams.</p></div>
+</div></section></main>
+<footer><div class="wrap foot"><div><div class="eyebrow">Open to full-time roles · Summer 2027</div><h2>Maximilian Hagl</h2></div>
+<a class="primary" href="https://www.linkedin.com/in/maximilian-hagl-drury">Connect on LinkedIn ↗</a></div></footer>
+</body></html>

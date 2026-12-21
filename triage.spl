@@ -1,0 +1,44 @@
+| inputlookup mh_triage_8a05c669.csv
+| stats count AS events
+    count(eval(kind="alert")) AS alerts
+    count(eval(priority=1)) AS urgent
+
+| inputlookup mh_triage_8a05c669.csv
+| where kind="alert"
+| stats count AS rows
+    dc(tuple_id) AS tuples by event_utc
+| stats count AS timestamps
+    count(eval(rows>1)) AS repeated
+    count(eval(tuples>1)) AS mixed
+    max(tuples) AS largest
+
+| inputlookup mh_triage_8a05c669.csv
+| where kind="alert"
+| stats count AS rows
+    dc(rule_id) AS rules
+    dc(body_id) AS bodies
+    min(priority) AS p by event_utc tuple_id
+| stats count AS groups
+    sum(rows) AS alerts
+    count(eval(rows>1)) AS repeated
+    count(eval(bodies>1)) AS mixed
+    count(eval(rules>1)) AS multi_rule
+
+| inputlookup mh_triage_8a05c669.csv
+| where priority=1
+| stats count AS alerts
+    dc(tuple_id) AS tuples
+    dc(rule_id) AS rules
+    dc(body_id) AS bodies by event_utc
+
+| inputlookup mh_triage_8a05c669.csv
+| where kind="alert"
+| stats count AS rows
+    dc(rule_id) AS signatures
+    min(priority) AS p by body_id
+| stats count AS groups
+    sum(rows) AS total
+    sum(signatures) AS retained
+    count(eval(rows>1)) AS repeated
+    count(eval(p=1)) AS urgent_groups
+    sum(eval(if(p=1,signatures,0))) AS urgent_signatures
