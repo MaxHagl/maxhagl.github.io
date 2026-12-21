@@ -50,6 +50,7 @@ figcaption{font-weight:650;margin-bottom:22px}
 .bar{height:9px;margin:7px 0 17px;background:#bbd2ce}
 .bar span{display:block;height:100%;background:#007a70}
 small{display:block;font-size:.86rem;color:#36555f}
+.study-links{display:flex;flex-wrap:wrap;gap:12px 24px}
 .projects{display:grid;grid-template-columns:1fr 1fr;gap:6%}
 article{margin-top:20px}
 article p{max-width:50ch}
@@ -136,16 +137,16 @@ a{text-decoration:none}
 <section id="research" class="columns"><div>
 <div class="eyebrow">Independent research · S-001</div>
 <h2>What the 90% pass rate missed</h2>
-<p class="description">I checked an AI agent’s reports against events recorded separately in a lab. The adapted model passed 108 of 120 runs. All 12 misses came from the 72 runs where the agent needed to recognize a positive case.</p>
-<p class="description">I ran each of 40 cases with three different random seeds. Some case metadata was visible during preparation, so I’d be cautious about predicting performance on unfamiliar cases.</p>
-<a href="https://github.com/MaxHagl/S-001">View study results on GitHub ↗</a>
+<p class="description">I compared an AI agent’s security reports with events logged separately by a web application in my lab. With a fine-tuned 4B model, the agent passed 108 of 120 runs.</p>
+<p class="description">All 12 failures came from the 72 runs where there was a finding to report. That’s why I’d include reports that came back clean in a manual review.</p>
+<div class="screen study-links"><a href="s001.html">Read the case study →</a><a href="https://github.com/MaxHagl/S-001">GitHub ↗</a></div>
 </div><figure>
 <figcaption>Adapted 4B model · Runs passed</figcaption>
 <div class="row"><span>Positive cases</span><b>60 / 72</b></div><div class="bar"><span style="width:83.333%"></span></div>
 <div class="row"><span>Clean controls</span><b>24 / 24</b></div><div class="bar"><span></span></div>
 <div class="row"><span>Near misses</span><b>12 / 12</b></div><div class="bar"><span></span></div>
 <div class="row"><span>Ambiguous outcomes</span><b>12 / 12</b></div><div class="bar"><span></span></div>
-<small>Each bar shows the share of runs passed within one group. S-001 lab records, December 2026.</small>
+<small>40 cases × 3 random seeds · December 2026</small>
 </figure></section>
 <section id="monitoring">
 <div class="eyebrow">Security operations · Splunk and Suricata</div>

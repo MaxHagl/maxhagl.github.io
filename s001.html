@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which security reports would I double-check? · Maximilian Hagl</title>
+<meta name="description" content="I checked an AI agent’s security reports against lab events. All 12 failures came from runs where there was a finding to report.">
+<link rel="canonical" href="https://maxhagl.github.io/s001.html">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f6;color:#0d2239;font:18px/1.6 system-ui,sans-serif}
+.wrap{width:min(88%,800px);margin:auto}
+header,footer{background:#061932;color:white}
+a{color:#006760;text-underline-offset:4px;font-weight:600}
+header a,footer a{color:#8cf9df}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid #e38a13;outline-offset:5px}
+nav,footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 0;font-size:16px}
+nav{border-bottom:1px solid #35506b}
+.eyebrow{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#8cf9df;padding-top:42px}
+h1,h2{line-height:1.1;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,64px);margin:14px 0 0;font-weight:500}
+header p{color:#ced9e6;margin:22px 0 0;padding-bottom:42px}
+h2{font:normal clamp(30px,4vw,40px)/1.12 Georgia,serif;margin:42px 0 16px}
+figure{margin:32px 0}
+img{display:block;width:100%;height:auto;border:1px solid #c4d2d4}
+figcaption{font-size:15px;color:#36555f;margin-top:10px}
+main{padding:16px 0 40px}
+@media(max-width:560px){body{font-size:16px}nav,footer .wrap{font-size:14px}}
+@media print{nav,footer{display:none}body,header,header p,.eyebrow{color:#111;background:white;font-size:11pt}h1{font-size:24pt}h2{font-size:18pt;break-after:avoid}figure{break-inside:avoid}img{max-width:4in}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav aria-label="Main"><a href="./#research">← Maximilian Hagl</a><a href="https://github.com/MaxHagl/S-001">S-001 on GitHub ↗</a></nav>
+<div class="eyebrow">S-001 · December 2026</div>
+<h1>Which security reports would I double-check?</h1>
+<p>If I had time to review only a handful of an AI agent’s reports, I’d include some where it found nothing. In my lab, the agent passed 90% of its runs, yet it failed one in six runs where there was a finding to report.</p>
+</div></header>
+<main class="wrap">
+<h2>What the 90% pass rate missed</h2>
+<p>In an isolated web application lab, I used a separate scoring service to check the agent’s final report against events the application recorded. I ran each of 40 cases with three random seeds, for 120 runs per model condition.</p>
+<p>With the adapted 4B model, the agent passed all 48 control runs. Those included clean cases, close calls and cases where the evidence was ambiguous. On the 72 runs with a finding to recognize, it passed 60. <strong>All 12 failures came from that group.</strong></p>
+<figure>
+<a href="s001-runs.svg"><img src="s001-runs.svg" width="900" height="730" alt="108 of 120 passed. Positive cases 60 of 72, clean controls 24 of 24, near misses 12 of 12 and ambiguous outcomes 12 of 12. Open full-size chart."></a>
+<figcaption>Each mark represents a run. I grouped the marks by outcome, so adjacent marks can belong to different cases. <a href="https://github.com/MaxHagl/S-001/blob/main/visualize.py">Chart code ↗</a></figcaption>
+</figure>
+<p>A failed run tells me the report didn’t meet the scoring criteria. The totals alone can’t tell me whether the agent overlooked evidence or failed earlier. To check for silent omissions, I’d take a sample of reports that raised no finding and compare each one with the application log.</p>
+<h2>Why the baseline matters</h2>
+<p>I used supervised fine-tuning with LoRA to update an existing adapter. In the December 18 comparison, I ran the same 4B model on the same cases with the resulting adapter and with no adapter at all.</p>
+<p>The base model passed zero runs, but it never sent a request to the application. It had no responses to interpret. The score gap alone can’t tell me whether reasoning improved. To measure the contribution of the last training stage, I’d also need to test the starting adapter under the same conditions.</p>
+<p>The <a href="https://github.com/MaxHagl/S-001/blob/main/TRAINING.md">training history</a> explains what changed. The <a href="https://github.com/MaxHagl/S-001/blob/main/MODEL_CARD.md">model card</a> covers how I’d use the results.</p>
+<h2>Did the same cases keep failing?</h2>
+<p>Four cases failing three times each would give me 12 failures. So would 12 cases failing once each. The <a href="https://github.com/MaxHagl/S-001/blob/main/results.csv">published counts</a> leave both possibilities open. Some case metadata was visible during preparation, so I’d also want a fresh set of cases before drawing conclusions about unfamiliar applications.</p>
+<p>I documented the <a href="https://github.com/MaxHagl/S-001/blob/main/METHODOLOGY.md">scoring method</a> and published the <a href="https://github.com/MaxHagl/S-001/blob/main/analysis.py">Python analysis</a> so readers can check the rates and the bounds. The <a href="https://github.com/MaxHagl/S-001/blob/main/RELEASE_POLICY.md">release policy</a> explains why the individual reports and model weights stay private.</p>
+</main>
+<footer><div class="wrap"><a href="./#projects">← Security tools</a><a href="suricata.html">Splunk investigation →</a></div></footer>
+</body>
+</html>
