@@ -2,7 +2,7 @@
 
 [Visit the site](https://maxhagl.github.io/) · [LinkedIn](https://www.linkedin.com/in/maximilian-hagl-drury)
 
-I build Python tools for [reviewing package releases](https://github.com/MaxHagl/install-gate), [monitoring agent actions](https://github.com/MaxHagl/agent-sentry) and [checking tool descriptions against code](https://github.com/MaxHagl/agentic-scanner). My [S-001 study](https://github.com/MaxHagl/MaxHagl/blob/main/S001.md) compares agent reports with independent lab records.
+I build Python tools for [reviewing package releases](https://github.com/MaxHagl/install-gate), [monitoring agent actions](https://github.com/MaxHagl/agent-sentry) and [checking tool descriptions against code](https://github.com/MaxHagl/agentic-scanner). My [S-001 study](https://github.com/MaxHagl/S-001) compares agent reports with independent lab records.
 
 ## Splunk investigations
 
