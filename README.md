@@ -2,6 +2,10 @@
 
 [Visit the site](https://maxhagl.github.io/) · [LinkedIn](https://www.linkedin.com/in/maximilian-hagl-drury)
 
+I build Python tools for [reviewing package releases](https://github.com/MaxHagl/install-gate), [monitoring agent actions](https://github.com/MaxHagl/agent-sentry) and [checking tool descriptions against code](https://github.com/MaxHagl/agentic-scanner). My [S-001 study](https://github.com/MaxHagl/MaxHagl/blob/main/S001.md) compares agent reports with independent lab records.
+
+## Splunk investigations
+
 The two case studies follow the same Suricata capture from August 29–30, 2025. The first uses a CSV lookup. The second replays the events through a monitored file.
 
 | Investigation | Supporting files |
